@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Navigating AI at Pearson</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pearson-purple: #0D004D;
+      --pearson-white: #FFFFFF;
+      --pearson-light-purple: #C1BFFF;
+      --pearson-mist-purple: #EDECF6;
+      --pearson-amethyst: #512EAB;
+      --pearson-fuchsia: #9B2C60;
+      --pearson-fuchsia-bright: #B41F71;
+      --bg: #F5F4F2;
+      --navy: #1A2B44;
+      --text: #0D004D;
+      --font: 'Plus Jakarta Sans', Helvetica, Verdana, sans-serif;
+      --trans: 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+      --card-shadow: 0 8px 32px rgba(13, 0, 77, 0.10), 0 2px 8px rgba(13, 0, 77, 0.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-variant-ligatures: none;
+      font-weight: 400;
+      font-size: 16px;
+      line-height: 1.5;
+      cursor: default;
+    }
+
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pearson-amethyst), var(--pearson-fuchsia-bright));
+      z-index: 8000;
+      transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .slide {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 5vmin 6vw;
+      background: var(--bg);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(40px);
+      transition: opacity var(--trans), transform var(--trans);
+      overflow: hidden;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    .slide.exit {
+      opacity: 0;
+      transform: translateX(-40px);
+      pointer-events: none;
+    }
+
+    .slide .anim {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .slide.active .anim { opacity: 1; transform: translateY(0); }
+
+    .d1 { transition-delay: 0.05s; }
+    .d2 { transition-delay: 0.15s; }
+    .d3 { transition-delay: 0.25s; }
+    .d4 { transition-delay: 0.35s; }
+    .d5 { transition-delay: 0.45s; }
+    .d6 { transition-delay: 0.55s; }
+
+    /* Topographic background pattern */
+    .topo-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .topo-bg svg {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+    }
+
+    .slide-content {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    /* Slide 1 — Title */
+    .title-slide {
+      justify-content: center;
+      align-items: center;
+    }
+
+    .title-orbit {
+      position: absolute;
+      width: min(88vh, 92vw);
+      height: min(88vh, 92vw);
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 0;
+      overflow: hidden;
+      background: url('assets/circle-image.png') center center / cover no-repeat;
+    }
+
+    .title-card {
+      background: var(--pearson-white);
+      border-radius: 6px;
+      box-shadow: var(--card-shadow);
+      padding: clamp(2.5rem, 5vw, 4rem) clamp(2.5rem, 6vw, 5rem);
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .title-card h1 {
+      font-size: clamp(1.8rem, 4vw, 2.75rem);
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.15;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.01em;
+    }
+
+    .title-card .subtitle {
+      font-size: clamp(1rem, 2vw, 1.35rem);
+      font-weight: 400;
+      color: var(--navy);
+      line-height: 1.35;
+      margin-bottom: 1.75rem;
+    }
+
+    .title-divider {
+      width: 100%;
+      height: 1px;
+      background: var(--navy);
+      opacity: 0.25;
+      margin-bottom: 1.25rem;
+    }
+
+    .title-footer {
+      font-size: clamp(0.55rem, 1vw, 0.72rem);
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--navy);
+      opacity: 0.85;
+      line-height: 1.6;
+    }
+
+    /* Slide 2 — Two pillars */
+    .pillars-slide {
+      justify-content: center;
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(1.5rem, 3vw, 2.5rem);
+    }
+
+    @media (max-width: 768px) {
+      .pillars-grid { grid-template-columns: 1fr; }
+    }
+
+    .pillar-card {
+      background: var(--pearson-white);
+      border-radius: 4px;
+      box-shadow: var(--card-shadow);
+      padding: clamp(1.25rem, 2.5vw, 1.75rem);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pillar-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    .pillar-card.purple-accent::before { background: var(--pearson-amethyst); }
+    .pillar-card.magenta-accent::before { background: var(--pearson-fuchsia-bright); }
+
+    .pillar-card h2 {
+      font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.15;
+      margin-bottom: 0.65rem;
+    }
+
+    .pillar-card p {
+      font-size: clamp(0.75rem, 1.1vw, 0.88rem);
+      font-weight: 400;
+      color: var(--navy);
+      line-height: 1.5;
+      max-width: 38ch;
+    }
+
+    /* Slide 3 — 3-Tier AI Productivity Model */
+    .tier-model-slide {
+      justify-content: center;
+      align-items: center;
+      background: var(--pearson-white);
+      padding: 4vmin 5vw;
+    }
+
+    .tier-model-image {
+      display: block;
+      width: 100%;
+      max-width: 1100px;
+      height: auto;
+      max-height: 88vh;
+      object-fit: contain;
+    }
+
+    .slide-image-link {
+      display: block;
+      line-height: 0;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border-radius: 4px;
+    }
+
+    .slide-image-link:hover {
+      transform: scale(1.01);
+      box-shadow: 0 8px 28px rgba(13, 0, 77, 0.12);
+    }
+
+    .slide-image-link:focus-visible {
+      outline: 2px solid var(--pearson-amethyst);
+      outline-offset: 4px;
+    }
+
+    /* Slide 6 — PAICE */
+    .paice-slide {
+      justify-content: center;
+      align-items: center;
+      background: #000000;
+      padding: 4vmin 5vw;
+    }
+
+    .paice-image {
+      display: block;
+      width: 100%;
+      max-width: 1200px;
+      height: auto;
+      max-height: 80vh;
+      object-fit: contain;
+    }
+
+    .resources-slide {
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: clamp(3rem, 8vh, 5rem);
+    }
+
+    .resources-title {
+      font-size: clamp(1.75rem, 4vw, 2.75rem);
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: clamp(1.5rem, 3vh, 2.5rem);
+    }
+
+    .resources-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .resource-item {
+      border-bottom: 1px solid rgba(26, 43, 68, 0.12);
+    }
+
+    .resource-item:first-child {
+      border-top: 1px solid rgba(26, 43, 68, 0.12);
+    }
+
+    .resource-link {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: clamp(0.9rem, 1.8vw, 1.2rem) 0.25rem;
+      text-decoration: none;
+      color: var(--navy);
+      font-size: clamp(0.95rem, 1.6vw, 1.15rem);
+      font-weight: 600;
+      line-height: 1.3;
+      transition: color 0.3s ease;
+    }
+
+    .resource-link::before {
+      content: '↗';
+      font-size: 0.75rem;
+      color: var(--pearson-amethyst);
+      flex-shrink: 0;
+      transition: transform 0.3s ease;
+    }
+
+    .resource-link:hover {
+      color: var(--pearson-amethyst);
+    }
+
+    .resource-link:hover::before {
+      transform: translate(2px, -2px);
+    }
+
+    #nav {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      z-index: 7000;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      padding: 0.5rem 1.25rem;
+      border-radius: 999px;
+      box-shadow: 0 2px 12px rgba(13, 0, 77, 0.08);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--pearson-amethyst);
+      font-family: var(--font);
+      font-size: 1.25rem;
+      font-weight: 500;
+      line-height: 1;
+      padding: 0.35rem 0.5rem;
+      transition: color 0.3s ease, transform 0.3s ease;
+    }
+
+    .nav-btn:hover { color: var(--pearson-fuchsia-bright); }
+    .nav-btn:disabled { opacity: 0.25; cursor: default; }
+    .nav-btn:disabled:hover { color: var(--pearson-amethyst); transform: none; }
+    #prev-btn:hover:not(:disabled) { transform: translateX(-2px); }
+    #next-btn:hover:not(:disabled) { transform: translateX(2px); }
+
+    #slide-counter {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      color: var(--navy);
+      opacity: 0.6;
+      min-width: 3.5rem;
+      text-align: center;
+    }
+
+    #key-hint {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      font-size: 0.55rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--navy);
+      opacity: 0.35;
+      z-index: 7000;
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <!-- Slide 1: Title -->
+  <section class="slide title-slide active" id="slide-1">
+    <div class="topo-bg" aria-hidden="true">
+      <div class="title-orbit"></div>
+    </div>
+    <div class="slide-content">
+      <div class="title-card anim d1">
+        <h1 class="anim d2">Navigating AI at Pearson</h1>
+        <p class="subtitle anim d3">Approved Tool Guidance &amp; Enterprise Guardrails</p>
+        <div class="title-divider anim d4"></div>
+        <p class="title-footer anim d5">Maintained by the Pearson AI Enablement Team &nbsp;|&nbsp; Q1 2026 Policies</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 2: Productivity & Security -->
+  <section class="slide pillars-slide" id="slide-2">
+    <div class="topo-bg" aria-hidden="true">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <path d="M-50,900 Q200,600 350,750 T700,650 T1100,800 T1500,500" fill="none" stroke="#1A2B44" stroke-width="1.5" opacity="0.35"/>
+        <path d="M-80,950 Q150,650 300,800 T650,700 T1050,850 T1550,550" fill="none" stroke="#512EAB" stroke-width="1.3" opacity="0.3"/>
+        <path d="M-30,880 Q220,580 370,730 T720,630 T1120,780 T1480,480" fill="none" stroke="#9B2C60" stroke-width="1.2" opacity="0.28"/>
+        <path d="M-100,920 Q130,620 280,770 T630,670 T1030,820 T1530,520" fill="none" stroke="#B41F71" stroke-width="1.1" opacity="0.25"/>
+        <path d="M1400,0 Q1100,200 900,100 T500,250 T100,150 T-100,300" fill="none" stroke="#1A2B44" stroke-width="1.5" opacity="0.35"/>
+        <path d="M1450,50 Q1150,250 950,150 T550,300 T150,200 T-50,350" fill="none" stroke="#512EAB" stroke-width="1.3" opacity="0.3"/>
+        <path d="M1380,-20 Q1080,180 880,80 T480,230 T80,130 T-120,280" fill="none" stroke="#9B2C60" stroke-width="1.2" opacity="0.28"/>
+        <path d="M0,450 Q300,350 500,420 T900,380 T1300,450" fill="none" stroke="#1A2B44" stroke-width="1" opacity="0.2"/>
+        <path d="M0,500 Q280,400 480,470 T880,430 T1280,500" fill="none" stroke="#512EAB" stroke-width="0.9" opacity="0.18"/>
+      </svg>
+    </div>
+    <div class="slide-content">
+      <div class="pillars-grid">
+        <div class="pillar-card purple-accent anim d1">
+          <h2>Improving Productivity</h2>
+          <p>We want everyone at Pearson to feel confident using AI tools to improve productivity and outcomes.</p>
+        </div>
+        <div class="pillar-card magenta-accent anim d2">
+          <h2>Real Security</h2>
+          <p>We actively test new tools to understand their value, risks, and fit. Our goal is to scale AI that holds up at Pearson scale: real operations, real security, real finance.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide 3: Pearson's 3-Tier AI Productivity Model -->
+  <section class="slide tier-model-slide" id="slide-3">
+    <div class="slide-content" style="display:flex;justify-content:center;align-items:center;">
+      <img
+        class="tier-model-image anim d1"
+        src="assets/tier-tool-image.png"
+        alt="Pearson's 3-Tier AI Productivity Model showing Tier 1 Universal Enterprise Access, Tier 2 Role or Team Specific, and Tier 3 Restricted and Specialized Access"
+      />
+    </div>
+  </section>
+
+  <!-- Slide 4: AI Resources -->
+  <section class="slide resources-slide" id="slide-4">
+    <div class="topo-bg" aria-hidden="true">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <path d="M-50,900 Q200,600 350,750 T700,650 T1100,800 T1500,500" fill="none" stroke="#1A2B44" stroke-width="1.5" opacity="0.35"/>
+        <path d="M-80,950 Q150,650 300,800 T650,700 T1050,850 T1550,550" fill="none" stroke="#512EAB" stroke-width="1.3" opacity="0.3"/>
+        <path d="M-30,880 Q220,580 370,730 T720,630 T1120,780 T1480,480" fill="none" stroke="#9B2C60" stroke-width="1.2" opacity="0.28"/>
+        <path d="M1400,0 Q1100,200 900,100 T500,250 T100,150 T-100,300" fill="none" stroke="#1A2B44" stroke-width="1.5" opacity="0.35"/>
+        <path d="M1450,50 Q1150,250 950,150 T550,300 T150,200 T-50,350" fill="none" stroke="#512EAB" stroke-width="1.3" opacity="0.3"/>
+        <path d="M0,450 Q300,350 500,420 T900,380 T1300,450" fill="none" stroke="#1A2B44" stroke-width="1" opacity="0.2"/>
+      </svg>
+    </div>
+    <div class="slide-content">
+      <h2 class="resources-title anim d1">AI Resources</h2>
+      <ul class="resources-list">
+        <li class="resource-item anim d2">
+          <a class="resource-link" href="https://hub.pearson.com/sites/generative-ai/SitePageModern/110437/ai-center-for-enablement-c4e-home?channelId=136377" target="_blank" rel="noopener">Generative AI on the HUB</a>
+        </li>
+        <li class="resource-item anim d3">
+          <a class="resource-link" href="https://hub.pearson.com/sites/generative-ai/SitePageModern/123796/generative-ai-upskilling" target="_blank" rel="noopener">AI Upskilling</a>
+        </li>
+        <li class="resource-item anim d4">
+          <a class="resource-link" href="https://pearsonlearning.degreed.app/learning/search" target="_blank" rel="noopener">Learning Hub</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Slide 5: The AI Debrief Podcast Series -->
+  <section class="slide tier-model-slide" id="slide-5">
+    <div class="slide-content" style="display:flex;justify-content:center;align-items:center;">
+      <a
+        class="slide-image-link anim d1"
+        href="https://pearsonlearning.degreed.app/plan/907592"
+        target="_blank"
+        rel="noopener"
+        aria-label="Open The AI Debrief Podcast Series on Pearson Learning"
+      >
+        <img
+          class="tier-model-image"
+          src="assets/ai-debrief.png"
+          alt="The AI Debrief Podcast Series — Pearson's monthly video podcast on AI trends, tools, and industry developments"
+        />
+      </a>
+    </div>
+  </section>
+
+  <!-- Slide 6: PAICE -->
+  <section class="slide paice-slide" id="slide-6">
+    <div class="slide-content" style="display:flex;justify-content:center;align-items:center;">
+      <img
+        class="paice-image anim d1"
+        src="assets/paice.png"
+        alt="PAICE: Pearson AI Content Ecosystem — Vetted Solutions for Content Creation"
+      />
+    </div>
+  </section>
+
+  <nav id="nav">
+    <button id="prev-btn" class="nav-btn" disabled aria-label="Previous slide">←</button>
+    <span id="slide-counter">01 / 06</span>
+    <button id="next-btn" class="nav-btn" aria-label="Next slide">→</button>
+  </nav>
+  <p id="key-hint">← → keys</p>
+
+  <script>
+    const slides  = Array.from(document.querySelectorAll('.slide'));
+    const total   = slides.length;
+    let   current = 0;
+    let   animating = false;
+
+    const bar     = document.getElementById('progress-bar');
+    const counter = document.getElementById('slide-counter');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function goTo(index) {
+      if (animating || index === current || index < 0 || index >= total) return;
+      animating = true;
+
+      const from = slides[current];
+      const to   = slides[index];
+
+      from.classList.add('exit');
+      from.classList.remove('active');
+
+      to.classList.remove('exit');
+      void to.offsetWidth;
+      to.classList.add('active');
+
+      current = index;
+      updateUI();
+
+      setTimeout(() => { from.classList.remove('exit'); animating = false; }, 700);
+    }
+
+    function updateUI() {
+      counter.textContent = `${pad(current + 1)} / ${pad(total)}`;
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === total - 1;
+      bar.style.width  = total > 1 ? `${(current / (total - 1)) * 100}%` : '100%';
+    }
+
+    prevBtn.addEventListener('click', () => goTo(current - 1));
+    nextBtn.addEventListener('click', () => goTo(current + 1));
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+        e.preventDefault(); goTo(current + 1);
+      }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault(); goTo(current - 1);
+      }
+    });
+
+    document.addEventListener('click', e => {
+      if (e.target.closest('a, button, nav')) return;
+      const mid = window.innerWidth / 2;
+      goTo(e.clientX >= mid ? current + 1 : current - 1);
+    });
+
+    let touchStartX = 0;
+    document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+    document.addEventListener('touchend', e => {
+      const dx = touchStartX - e.changedTouches[0].clientX;
+      if (Math.abs(dx) > 50) goTo(dx > 0 ? current + 1 : current - 1);
+    }, { passive: true });
+
+    updateUI();
+  </script>
+</body>
+</html>
